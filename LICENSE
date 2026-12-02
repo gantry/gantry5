@@ -1,0 +1,28 @@
+Gantry Framework License
+========================
+
+Gantry 5 is dual-licensed. You may use, copy, modify, and distribute this
+software under either:
+
+  * the MIT License, or
+  * the GNU General Public License, version 2 or later (GPL-2.0-or-later).
+
+This matches the license statement already used in the project's source
+file headers: "Dual License: MIT or GNU/GPLv2 and later."
+
+Platform notes (as already stated in the project's existing manifests and
+headers; this file does not change those terms):
+
+  * WordPress plugin and theme headers: GNU GPLv2 or later
+  * Joomla package and extension manifests: GNU/GPLv2
+  * Grav plugin and Grav theme implementations: MIT
+    (full MIT text: platforms/grav/gantry5/LICENSE)
+
+The GNU GPLv2 text is available at
+https://www.gnu.org/licenses/gpl-2.0.html
+
+Copyright (C) 2005 - 2022 RocketTheme, LLC
+Modifications Copyright (C) 2025 - 2026 Tiger12, LLC
+
+Gantry was created by RocketTheme, LLC and is maintained by Tiger12, LLC.
+See NOTICE.

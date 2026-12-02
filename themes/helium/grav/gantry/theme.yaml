@@ -17,8 +17,9 @@ details:
   updates:
     link: 'http://updates.rockettheme.com/themes/helium.yaml'
 
-  copyright: '(C) 2005 - 2022 Tiger12, LLC. All rights reserved.'
-  license: GPLv2
+  copyright: '(C) 2005 - 2022 RocketTheme, LLC; modifications (C) 2025 - 2026 Tiger12, LLC. All rights reserved.'
+  license: MIT
+  credits: 'Created by RocketTheme, LLC; maintained by Tiger12, LLC'
   description: Helium Theme
   images:
     thumbnail: 'admin/images/preset1.png'
