@@ -16,6 +16,14 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 
+// gantry:site-override custom/html
+// A site keeps its own copy of this file in custom/html/layouts/joomla/system/message.php (same path under the template's custom/ folder).
+// Helium updates never touch custom/, so the site's file keeps working after an update; this one hands over to it.
+if (is_file(dirname(__DIR__, 4) . '/custom/html/layouts/joomla/system/message.php')) {
+    include dirname(__DIR__, 4) . '/custom/html/layouts/joomla/system/message.php';
+    return;
+}
+
 // Joomla 5: use core system message layout
 include JPATH_ROOT . '/layouts/joomla/system/message.php';
 return;

@@ -20,6 +20,14 @@ defined('_JEXEC') or die;
 
 use Joomla\Utilities\ArrayHelper;
 
+// gantry:site-override custom/html
+// A site keeps its own copy of this file in custom/html/layouts/chromes/gantry.php (same path under the template's custom/ folder).
+// Helium updates never touch custom/, so the site's file keeps working after an update; this one hands over to it.
+if (is_file(dirname(__DIR__, 3) . '/custom/html/layouts/chromes/gantry.php')) {
+    include dirname(__DIR__, 3) . '/custom/html/layouts/chromes/gantry.php';
+    return;
+}
+
 $module  = $displayData['module'];
 $params  = $displayData['params'];
 $attribs = $displayData['attribs'];

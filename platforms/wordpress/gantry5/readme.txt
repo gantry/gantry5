@@ -113,6 +113,9 @@ Once you downloaded and installed Gantry 5 plugin, please download also a defaul
 
 == Changelog ==
 
+= 5.6.8 (unreleased) =
+* No WordPress changes (Joomla Helium: site overrides in custom/html).
+
 = 5.6.7 (2026-11-04) =
 * Fixed a fatal error on some platforms when checking whether detailed error pages may be shown.
 
