@@ -36,6 +36,8 @@ Thanks for sticking with Gantry. Your feedback and support mean a lot—let's ke
 > [!IMPORTANT]
 > **A NEW CHAPTER FOR GANTRY** - [Read about it here](https://tiger12.com/gantry/)
 >
+Gantry was created by RocketTheme, LLC and is maintained by Tiger12, LLC. See [NOTICE](NOTICE) and [LICENSE](LICENSE).
+
 Tiger12 is now the official steward of Gantry and gantry.org, the powerful theming framework that has shaped websites across WordPress, Joomla, and Grav for over a decade. Gantry has long been trusted by developers and organizations for its flexibility, speed, and clean design principles. We’ve crafted with it. We’ve relied on it. And now—we’re building its future.
 
 Gantry’s success is built on the vision and dedication of Andy Miller and the team at RocketTheme. Their innovative work laid the foundation for a framework trusted by thousands. We are honored that they have officially chosen us to carry this legacy forward and continue the development of Gantry into the future.
