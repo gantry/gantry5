@@ -204,3 +204,7 @@ Gantry Framework v5 or later is licensed under a dual license system ([MIT](http
 
 | [More Details](http://docs.gantry.org/gantry5/basics/license-and-usage) |
 |:-----------------------------------------------------------------------:|
+
+## Security
+
+Please report security issues privately by email to **security@gantry.org**. Do not open a public GitHub issue, pull request or discussion for a security report.
