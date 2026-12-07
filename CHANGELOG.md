@@ -1,5 +1,5 @@
 # 5.6.8
-## Unreleased (date set at release)
+## 12/06/2026
 1. [Joomla](#joomla)
     1. [](#improved)
         - Helium: a site can keep its own versions of Helium's module chrome (`html/modules.php`, `html/layouts/chromes/gantry.php`) and system message layout (`html/layouts/joomla/system/message.php`) in the template's `custom/html/` folder, at the same path. Helium's files hand over to them, so a Helium update no longer replaces a site's customised chrome or message layout. `modChrome_gantry` is now declared only when a site has not declared its own.

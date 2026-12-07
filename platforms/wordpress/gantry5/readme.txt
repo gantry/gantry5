@@ -111,10 +111,14 @@ Gantry 5 plugin is a framework working in the background providing the functiona
 
 Once you downloaded and installed Gantry 5 plugin, please download also a default theme (that is intended to be used as a basis for building your own themes) from [Gantry Framework](http://gantry.org/ "Gantry Framework") site.
 
+== Security ==
+
+Please report security issues privately to security@gantry.org. Do not open a public issue or forum post for a security report.
+
 == Changelog ==
 
-= 5.6.8 (unreleased) =
-* No WordPress changes (Joomla Helium: site overrides in custom/html).
+= 5.6.8 (2026-12-06) =
+* No WordPress changes in this release (Joomla Helium: site overrides in custom/html survive Helium updates).
 
 = 5.6.7 (2026-11-04) =
 * Fixed a fatal error on some platforms when checking whether detailed error pages may be shown.
