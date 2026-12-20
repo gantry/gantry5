@@ -237,6 +237,7 @@ class Menu extends AbstractMenu
     {
         // Flag current and active menu items.
         $current = \get_queried_object_id();
+        $queried = \get_queried_object();
 
         // Create menu items from all WP menu items.
         $list = [];
@@ -244,8 +245,11 @@ class Menu extends AbstractMenu
             $item = $this->createMenuItemFromPost($wpItem);
             $list[$item->id] = $item;
 
-            // Check if user is in the current menu item.
-            if ($current && $item->object_id === $current) {
+            // Posts and terms can share an ID, so match the WordPress object as well.
+            if ($current && $item->object_id === $current && (
+                ($queried instanceof \WP_Post && $wpItem->type === 'post_type' && $wpItem->object === $queried->post_type)
+                || ($queried instanceof \WP_Term && $wpItem->type === 'taxonomy' && $wpItem->object === $queried->taxonomy)
+            )) {
                 $this->object = $current;
                 $this->current[$item->id] = $current;
                 $this->active[$item->id] = $current;
