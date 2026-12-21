@@ -306,8 +306,15 @@ class Platform extends BasePlatform
         }
 
         $grav = Grav::instance();
+        if (isset($grav['admin'])) {
+            $adminBase = $grav['admin']->base;
+        } elseif ($grav['config']->get('plugins.admin2.enabled')) {
+            $adminBase = '/' . trim((string) $grav['config']->get('plugins.admin2.route', '/admin'), '/');
+        } else {
+            return '';
+        }
 
-        return $grav['base_url_relative'] . $grav['admin']->base . '/plugins/gantry5';
+        return $grav['base_url_relative'] . $adminBase . '/plugins/gantry5';
     }
 
     /**

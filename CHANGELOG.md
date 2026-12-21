@@ -1,3 +1,9 @@
+# 5.6.10
+## 12/21/2026
+1. [Grav](#grav)
+    1. [](#bugfix)
+        - Grav 2.2 compatibility: restored Gantry 5 administration on Grav 2.2, both with the default Admin2 and with Classic Admin. Classic Admin no longer fails with an HTTP 500 error when saving styles or opening Gantry admin pages, and the Gantry 5 admin is available from the Admin2 sidebar and at `/admin/gantry`. Grav 1.7 continues to work as before.
+
 # 5.6.9
 ## 12/21/2026
 1. [Grav](#grav)
