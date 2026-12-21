@@ -49,6 +49,8 @@ class Gantry5Plugin extends Plugin
 {
     /** @var string */
     public $base;
+    /** @var string|null */
+    public $route = null;
     /** @var Theme */
     protected $theme;
     /** @var string */
@@ -77,6 +79,12 @@ class Gantry5Plugin extends Plugin
             ],
             PermissionsRegisterEvent::class => [
                 ['onRegisterPermissions', 100]
+            ],
+            'onApiRegisterRoutes' => [
+                ['onApiRegisterRoutes', 0]
+            ],
+            'onApiSidebarItems' => [
+                ['onApiSidebarItems', 0]
             ],
         ];
     }
@@ -125,6 +133,12 @@ class Gantry5Plugin extends Plugin
      */
     public function initializeGantryAdmin()
     {
+        // When Grav 2.2+ Admin2 is enabled, it owns the admin route at priority 1000
+        // even if Classic Admin is still installed alongside it on upgraded sites.
+        if ($this->config->get('plugins.admin2.enabled') && $this->initializeGantryAdmin2()) {
+            return;
+        }
+
         /** @var Admin|null $admin */
         $admin = isset($this->grav['admin']) ? $this->grav['admin'] : null;
         if (!($admin && $admin->user->authorize('admin.login'))) {
@@ -651,7 +665,314 @@ class Gantry5Plugin extends Plugin
 
     public function onDataTypeExcludeFromDataManagerPluginHook()
     {
-        $this->grav['admin']->dataTypesExcludedFromDataManagerPlugin[] = 'gantry5';
+        if (isset($this->grav['admin'])) {
+            $this->grav['admin']->dataTypesExcludedFromDataManagerPlugin[] = 'gantry5';
+        }
+    }
+
+    /**
+     * Register Gantry 5 Admin2 boot endpoint on Grav 2.2+ API plugin.
+     *
+     * @param Event $event
+     */
+    public function onApiRegisterRoutes(Event $event)
+    {
+        if (!isset($event['routes'])) {
+            return;
+        }
+
+        $event['routes']->get('/gantry5/admin-boot', [\Gantry\Admin\Admin2Controller::class, 'boot']);
+    }
+
+    /**
+     * Register Gantry 5 sidebar entry in Grav 2.2+ Admin2.
+     *
+     * @param Event $event
+     */
+    public function onApiSidebarItems(Event $event)
+    {
+        $theme = $this->config->get('system.pages.theme');
+        if (!$theme || !is_file("themes://{$theme}/gantry/theme.yaml")) {
+            return;
+        }
+
+        $items = $event['items'] ?? [];
+        $items[] = [
+            'id' => 'gantry5',
+            'plugin' => 'gantry5',
+            'label' => 'Gantry 5',
+            'icon' => 'fa-sliders',
+            'route' => '/plugin/gantry5',
+            'priority' => 0,
+            'authorize' => ['admin.gantry', 'admin.themes', 'admin.super', 'api.super', 'api.gpm.write'],
+        ];
+        $event['items'] = $items;
+    }
+
+    /**
+     * Initialize standalone Gantry 5 admin routes when Grav 2.2+ Admin2 is active
+     * without Classic Admin.
+     */
+    protected function initializeGantryAdmin2(): bool
+    {
+        if (\PHP_SAPI === 'cli' || !$this->config->get('plugins.admin2.enabled')) {
+            return false;
+        }
+
+        $admin2Base = '/' . trim((string) $this->config->get('plugins.admin2.route', '/admin'), '/');
+        if ($admin2Base === '/') {
+            return false;
+        }
+
+        /** @var Uri $uri */
+        $uri = $this->grav['uri'];
+        $currentRoute = (string) $uri->route();
+        $gantryPrefix = $admin2Base . '/gantry';
+        $gantry5Alias = $admin2Base . '/gantry5';
+
+        if ($currentRoute === $gantry5Alias || strpos($currentRoute, $gantry5Alias . '/') === 0) {
+            $aliasSub = ltrim(substr($currentRoute, strlen($gantry5Alias)), '/');
+            $target = $admin2Base . '/plugin/gantry5' . ($aliasSub !== '' ? '#' . $aliasSub : '');
+            $this->grav->redirect($target);
+            return true;
+        }
+
+        if ($currentRoute !== $gantryPrefix && strpos($currentRoute, $gantryPrefix . '/') !== 0) {
+            return false;
+        }
+
+        $subRoute = ltrim(substr($currentRoute, strlen($gantryPrefix)), '/');
+
+        // Exchange single-use Admin2 boot token for an authenticated /admin PHP session,
+        // then redirect cleanly without the boot token and with a session-bound nonce.
+        if (!empty($_GET['gantry_boot']) && is_string($_GET['gantry_boot'])) {
+            $bootUser = $this->consumeAdmin2BootToken($_GET['gantry_boot']);
+            if ($bootUser) {
+                $nonce = Utils::getNonce('gantry-admin');
+                if (session_status() === \PHP_SESSION_ACTIVE) {
+                    session_write_close();
+                }
+                $embed = !empty($_GET['gantry_embed']) ? '&gantry_embed=1' : '';
+                $cleanPath = $gantryPrefix . ($subRoute !== '' ? '/' . $subRoute : '');
+                $this->grav->redirect("{$cleanPath}?nonce={$nonce}{$embed}");
+                return true;
+            }
+        }
+
+        $user = $this->resolveAdmin2User();
+
+        if (!$user) {
+            if ($uri->extension('html') === 'json') {
+                $this->enable([
+                    'onPagesInitialized' => ['onAdmin2UnauthorizedJson', 1050],
+                ]);
+                return true;
+            }
+
+            $target = $admin2Base . '/plugin/gantry5' . ($subRoute !== '' ? '#' . $subRoute : '');
+            $this->grav->redirect($target);
+            return true;
+        }
+
+        Loader::setup();
+
+        if (!defined('GANTRYADMIN_PATH')) {
+            define('GANTRYADMIN_PATH', 'plugins://gantry5/admin');
+        }
+
+        $base = rtrim($this->grav['base_url_relative'], '/');
+        $this->base = rtrim("{$base}{$gantryPrefix}", '/');
+        $this->route = $subRoute;
+
+        $gantry = Gantry::instance();
+        $gantry['base_url'] = $this->base;
+        $gantry['router'] = new Router($gantry);
+        $gantry['router']->boot();
+
+        $this->enable([
+            'onPagesInitialized' => ['onAdmin2PagesInitialized', 1050],
+        ]);
+
+        if (\GANTRY_DEBUGGER) {
+            Debugger::addMessage('Inside Gantry administration (Admin2 bridge)');
+        }
+
+        return true;
+    }
+
+    /**
+     * Resolve an authorized Grav user for the Admin2 Gantry 5 bridge.
+     *
+     * @return UserInterface|null
+     */
+    /**
+     * Validate and consume a single-use Admin2 boot token, storing the
+     * authenticated username in the current (/admin) Grav PHP session.
+     *
+     * @param string $token
+     * @return UserInterface|null
+     */
+    protected function consumeAdmin2BootToken(string $token)
+    {
+        if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
+            return null;
+        }
+
+        if (!isset($this->grav['session']) || !isset($this->grav['accounts'])) {
+            return null;
+        }
+
+        $dir = $this->grav['locator']->findResource('cache://gantry5/admin2-boot', true, false);
+        if (!$dir || !is_dir($dir)) {
+            return null;
+        }
+
+        $file = $dir . '/' . hash('sha256', $token) . '.json';
+        if (!is_file($file)) {
+            return null;
+        }
+
+        $raw = @file_get_contents($file);
+        @unlink($file);
+
+        $data = is_string($raw) ? json_decode($raw, true) : null;
+        if (!is_array($data) || empty($data['username']) || empty($data['expires']) || time() > (int) $data['expires']) {
+            return null;
+        }
+
+        /** @var UserInterface $loaded */
+        $loaded = $this->grav['accounts']->load((string) $data['username']);
+        if (!$loaded->exists() || $loaded->get('state', 'enabled') !== 'enabled') {
+            return null;
+        }
+
+        $session = $this->grav['session'];
+        if (!$session->isStarted()) {
+            $session->start();
+        }
+        $session->gantry5_admin2_user = (string) $loaded->username;
+        $session->gantry5_admin2_ts = time();
+
+        $loaded->authenticated = true;
+        unset($this->grav['user']);
+        $this->grav['user'] = $loaded;
+
+        return $loaded;
+    }
+
+    protected function resolveAdmin2User()
+    {
+        $perms = ['admin.gantry', 'admin.themes', 'admin.super', 'api.super', 'api.gpm.write'];
+        $hasAccess = static function (UserInterface $candidate) use ($perms): bool {
+            foreach ($perms as $perm) {
+                if ($candidate->authorize($perm)) {
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        if (isset($this->grav['user']) && $this->grav['user'] instanceof UserInterface) {
+            /** @var UserInterface $current */
+            $current = $this->grav['user'];
+            if (!empty($current->authenticated) && $hasAccess($current)) {
+                return $current;
+            }
+        }
+
+        if (!isset($this->grav['session']) || !isset($this->grav['accounts'])) {
+            return null;
+        }
+
+        $session = $this->grav['session'];
+        if (!$session->isStarted()) {
+            $session->start();
+        }
+
+        $rawUser = $session->gantry5_admin2_user;
+        $username = is_string($rawUser) ? $rawUser : '';
+        if ($username === '') {
+            return null;
+        }
+
+        $rawTs = $session->gantry5_admin2_ts;
+        $ts = is_numeric($rawTs) ? (int) $rawTs : 0;
+        if ($ts <= 0 || (time() - $ts) > 28800) {
+            unset($session->gantry5_admin2_user, $session->gantry5_admin2_ts);
+            return null;
+        }
+
+        /** @var UserInterface $loaded */
+        $loaded = $this->grav['accounts']->load($username);
+        if (!$loaded->exists() || $loaded->get('state', 'enabled') !== 'enabled') {
+            return null;
+        }
+
+        $loaded->authenticated = true;
+        if (!$hasAccess($loaded)) {
+            return null;
+        }
+
+        unset($this->grav['user']);
+        $this->grav['user'] = $loaded;
+
+        return $loaded;
+    }
+
+    /**
+     * Return 401 JSON for unauthenticated AJAX requests in Admin2 mode.
+     */
+    public function onAdmin2UnauthorizedJson()
+    {
+        $resp = new \Grav\Framework\Psr7\Response(
+            401,
+            ['Content-Type' => 'application/json; charset=utf-8', 'Cache-Control' => 'no-store'],
+            json_encode(['error' => 'Unauthorized'])
+        );
+        $this->grav->close($resp);
+    }
+    /**
+     * Dispatch and render standalone Gantry 5 Admin HTML before Admin2's SPA shell.
+     */
+    public function onAdmin2PagesInitialized()
+    {
+        if (isset($this->grav['themes'])) {
+            $this->initAdminTheme();
+        }
+
+        $gantry = Gantry::instance();
+
+        /** @var Router $router */
+        $router = $gantry['router'];
+        $response = $router->dispatch();
+
+        /** @var Twig $twig */
+        $twig = $this->grav['twig'];
+        $twig->init();
+
+        /** @var UniformResourceLocator $locator */
+        $locator = $this->grav['locator'];
+        $twig->loader()->prependPath($locator->findResource('plugins://gantry5/templates'));
+
+        $admin2Base = '/' . trim((string) $this->config->get('plugins.admin2.route', '/admin'), '/');
+        $admin2Url = rtrim($this->grav['base_url_relative'], '/') . $admin2Base;
+
+        $html = $twig->processTemplate('gantry-standalone.html.twig', [
+            'content' => (string) $response->getBody(),
+            'embedded' => !empty($_GET['gantry_embed']),
+            'admin2_url' => $admin2Url,
+            'gantry_url' => $this->base,
+        ]);
+
+        $resp = new \Grav\Framework\Psr7\Response(
+            $response->getStatusCode(),
+            [
+                'Content-Type' => 'text/html; charset=utf-8',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate',
+            ],
+            $html
+        );
+        $this->grav->close($resp);
     }
 
     public function onOutputGenerated()

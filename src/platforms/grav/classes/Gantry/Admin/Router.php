@@ -51,13 +51,14 @@ class Router extends BaseRouter
         $grav = Grav::instance();
         $plugin = $grav['gantry5_plugin'];
 
-        /** @var Admin $admin */
-        $admin = $grav['admin'];
+        /** @var Admin|null $admin */
+        $admin = isset($grav['admin']) ? $grav['admin'] : null;
 
         /** @var Uri $uri */
         $uri = $grav['uri'];
 
-        $parts = array_filter(explode('/', $admin->route), static function($var) { return $var !== ''; });
+        $adminRoute = (isset($plugin->route) && $plugin->route !== null) ? (string) $plugin->route : ($admin ? (string) $admin->route : '');
+        $parts = array_values(array_filter(explode('/', $adminRoute), static function($var) { return $var !== ''; }));
         $base = '';
 
         // Set theme.

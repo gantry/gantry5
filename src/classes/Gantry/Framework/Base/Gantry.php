@@ -185,11 +185,20 @@ abstract class Gantry extends Container
      */
     public function fireEvent($eventName, ?Event $event = null)
     {
-        /** @var EventDispatcher $events */
+        /** @var EventDispatcher|\Symfony\Contracts\EventDispatcher\EventDispatcherInterface $events */
         $events = $this['events'];
 
+        if (class_exists(EventDispatcher::class) && $events instanceof EventDispatcher) {
+            /** @var Event $event */
+            $event = $events->dispatch($eventName, $event);
+
+            return $event;
+        }
+
+        $event = $event ?: new Event();
+
         /** @var Event $event */
-        $event = $events->dispatch($eventName, $event);
+        $event = $events->dispatch($event, $eventName);
 
         return $event;
     }
@@ -273,7 +282,11 @@ abstract class Gantry extends Container
         };
 
         $instance['events'] = static function () {
-            return new EventDispatcher();
+            if (class_exists(EventDispatcher::class)) {
+                return new EventDispatcher();
+            }
+
+            return new \Symfony\Component\EventDispatcher\EventDispatcher();
         };
 
         $instance['platform'] = static function ($c) {

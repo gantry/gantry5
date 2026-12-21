@@ -179,7 +179,7 @@ abstract class Router implements RouterInterface
         if (class_exists('Gantry\\Admin\\EventListener')) {
             $listener = new EventListener;
 
-            /** @var EventDispatcher $events */
+            /** @var EventDispatcher|\Symfony\Contracts\EventDispatcher\EventDispatcherInterface $events */
             $events = $this->container['events'];
             $events->addSubscriber($listener);
         }

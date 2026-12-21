@@ -117,6 +117,9 @@ Please report security issues privately to security@gantry.org. Do not open a pu
 
 == Changelog ==
 
+= 5.6.10 (2026-12-21) =
+* No WordPress changes in this release (Grav 2.2 compatibility: restored Gantry 5 administration on Grav 2.2 with Admin2 and Classic Admin).
+
 = 5.6.9 (2026-12-21) =
 * No WordPress changes in this release (Grav 2.2 / Twig 3 compatibility: module ids now use random() instead of rand()).
 
