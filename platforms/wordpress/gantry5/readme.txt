@@ -117,6 +117,9 @@ Please report security issues privately to security@gantry.org. Do not open a pu
 
 == Changelog ==
 
+= 5.6.9 (2026-12-21) =
+* No WordPress changes in this release (Grav 2.2 / Twig 3 compatibility: module ids now use random() instead of rand()).
+
 = 5.6.8 (2026-12-06) =
 * No WordPress changes in this release (Joomla Helium: site overrides in custom/html survive Helium updates).
 
