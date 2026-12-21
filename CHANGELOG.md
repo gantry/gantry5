@@ -1,3 +1,9 @@
+# 5.6.9
+## 12/21/2026
+1. [Grav](#grav)
+    1. [](#bugfix)
+        - Grav 2.2 / Twig 3 compatibility: module ids in the Grav Nucleus `partials/module.html.twig` template now use Twig's `random()` instead of `rand()`, which Twig 3 removed, so module positions render on Grav 2.2. `random()` also works on Grav 1.7.
+
 # 5.6.8
 ## 12/06/2026
 1. [Joomla](#joomla)
