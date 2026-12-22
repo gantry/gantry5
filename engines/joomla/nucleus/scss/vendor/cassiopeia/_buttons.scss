@@ -1,0 +1,7 @@
+// Contextual buttons that are not styled by the Bootstrap subset (Gantry/gantry5#3389).
+// .btn-primary and .btn-secondary are left to the themes.
+@each $name in (success, danger, warning, info) {
+  .btn-#{$name} {
+    @include button-variant(map-get($theme-colors, $name), map-get($theme-colors, $name));
+  }
+}
