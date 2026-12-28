@@ -1,3 +1,7 @@
+> **Gantry 6 Early Beta (`beta.1`) is now available for testing!**
+> **For testing only — not for production sites.** Try it on WordPress, Joomla 5, Joomla 6, or Grav 2.1+ (Helium and Hydrogen). To test the Gantry 5 → Gantry 6 upgrade, your site must be on the latest Gantry 5 (`5.6.7` or newer) with Helium or Hydrogen.
+> **[Download beta.1](https://github.com/gantry/gantry6/releases)** · **[Report a bug or share feedback](https://github.com/gantry/gantry6/issues/new/choose)** · **[Join the discussion](https://github.com/gantry/gantry6/discussions)**
+
 ## Recent Updates – 2026 Activity & 5.6.0 Release
 
 We've been heads-down on development since taking over stewardship, with lighter public communication than ideal (last major updates were quieter after October 2025). Thank you for your patience—we're back to more visible progress.
