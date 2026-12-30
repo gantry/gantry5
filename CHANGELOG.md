@@ -1,3 +1,9 @@
+# 5.6.12
+## 12/30/2026
+1. [WordPress](#wordpress)
+    1. [](#bugfix)
+        - Fixed a PHP 8.2+ deprecation when saving Outline Content: `admin.content.save` now dispatches `ContentEvent` with declared properties instead of assigning them on the generic Toolbox event.
+
 # 5.6.11
 ## 12/29/2026
 1. [Joomla](#joomla)
