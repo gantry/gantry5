@@ -117,6 +117,9 @@ Please report security issues privately to security@gantry.org. Do not open a pu
 
 == Changelog ==
 
+= 5.6.11 (2026-12-29) =
+* Added a dismissible notice on Gantry 5 admin pages announcing the Gantry 6 beta.1, shown to administrators only. Dismissal is stored per user.
+
 = 5.6.10 (2026-12-21) =
 * No WordPress changes in this release (Grav 2.2 compatibility: restored Gantry 5 administration on Grav 2.2 with Admin2 and Classic Admin).
 

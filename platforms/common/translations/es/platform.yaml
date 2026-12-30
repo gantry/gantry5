@@ -243,3 +243,14 @@ GANTRY5_PLATFORM_MENU_EDIT_UNAUTHORIZED_PLATFORM: ""
 
 GANTRY5_PLATFORM_POSITION_ADD: "Añadir Partícula"
 GANTRY5_PLATFORM_ADD_NEW_POSITION: "Añadir Nueva Posición"
+
+# Gantry 6 beta.1 admin notice
+GANTRY5_NOTICE_G6_BETA1_TITLE: "La beta.1 de Gantry 6 está lista para pruebas"
+GANTRY5_NOTICE_G6_BETA1_BODY: "La beta temprana de Gantry 6 está disponible solo para sitios de prueba, no para producción. Actualiza desde la última versión de Gantry 5 (5.6.7 o posterior) en Helium o Hydrogen, con una copia de seguridad previa, y cuéntanos qué encuentras."
+GANTRY5_NOTICE_G6_BETA1_HINT_HELIUM: "Tu sitio usa Helium, uno de los temas compatibles con la actualización de Gantry 5 a Gantry 6."
+GANTRY5_NOTICE_G6_BETA1_HINT_HYDROGEN: "Tu sitio usa Hydrogen, uno de los temas compatibles con la actualización de Gantry 5 a Gantry 6."
+GANTRY5_NOTICE_G6_BETA1_HINT_OTHER: "La actualización de Gantry 5 a Gantry 6 es compatible con Helium y Hydrogen. Aun así puedes probar una instalación nueva de Gantry 6 en un sitio de prueba."
+GANTRY5_NOTICE_G6_BETA1_BTN_GET: "Obtener Gantry 6 beta.1"
+GANTRY5_NOTICE_G6_BETA1_BTN_ANNOUNCEMENT: "Leer el anuncio"
+GANTRY5_NOTICE_G6_BETA1_BTN_FEEDBACK: "Enviar comentarios"
+GANTRY5_NOTICE_G6_BETA1_DISMISS: "Descartar"

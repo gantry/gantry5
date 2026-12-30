@@ -18,6 +18,7 @@ use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Table\Extension as ExtensionTable;
 use Joomla\CMS\Table\Table;
@@ -167,6 +168,9 @@ class Pkg_Gantry5InstallerScript
         // Enable and lock extensions to prevent uninstalling them individually.
         $this->prepareExtensions($manifest, 1);
 
+        // Disable (never delete) Gantry 5.4.x plugins left behind that would break Joomla 6.
+        $this->disableLegacyPlugins();
+
         // Repair missing update-site registrations for installed Gantry templates.
         $this->registerTemplateUpdateSites();
 
@@ -198,6 +202,118 @@ class Pkg_Gantry5InstallerScript
         $edit_url = Route::_('index.php?option=com_gantry5', false);
 
         include JPATH_ADMINISTRATOR . "/components/com_gantry5/install/templates/{$template}.php";
+    }
+
+    /**
+     * Disable Gantry plugins left over from Gantry 5.4.x that still use Joomla 3 class names (JPlugin...).
+     * On Joomla 6 they stop every page with 'Class "JPlugin" not found'. They are only disabled, never
+     * deleted, and the administrator is told which ones and how to remove them. Does nothing on a clean site.
+     *
+     * @return void
+     */
+    protected function disableLegacyPlugins()
+    {
+        $file = JPATH_LIBRARIES . '/gantry5/src/classes/Gantry/Joomla/LegacyPluginGuard.php';
+        if (!is_file($file)) {
+            return;
+        }
+
+        try {
+            require_once $file;
+
+            /** @var DatabaseInterface $db */
+            $db = Factory::getContainer()->get(DatabaseInterface::class);
+            $query = $db->getQuery(true)
+                ->select($db->quoteName(['extension_id', 'folder', 'element', 'enabled', 'name']))
+                ->from($db->quoteName('#__extensions'))
+                ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+                ->where($db->quoteName('enabled') . ' = 1')
+                ->where('(' . $db->quoteName('folder') . ' = ' . $db->quote('gantry5')
+                    . ' OR (' . $db->quoteName('folder') . ' IN (' . $db->quote('system') . ', ' . $db->quote('quickicon') . ')'
+                    . ' AND ' . $db->quoteName('element') . ' LIKE ' . $db->quote('gantry5%') . '))');
+            $db->setQuery($query);
+            $plugins = (array) $db->loadAssocList();
+
+            $guard = new \Gantry\Joomla\LegacyPluginGuard(JPATH_PLUGINS);
+            $found = $guard->find($plugins);
+
+            /** @var CMSApplication $app */
+            $app = Factory::getApplication();
+
+            foreach ($guard->getWarnings() as $path) {
+                $this->legacyPluginWarning($app, sprintf(
+                    'Gantry 5 could not read %s while checking for plugins left over from Gantry 5.4, so that folder was skipped. Please check its file permissions.',
+                    htmlspecialchars($path, ENT_QUOTES, 'UTF-8')
+                ));
+            }
+
+            if (!$found) {
+                return;
+            }
+
+            // Each plugin is disabled on its own: a database error is reported and never fails the package install.
+            $result = $guard->disable($found, static function (array $plugin) use ($db) {
+                $query = $db->getQuery(true)
+                    ->update($db->quoteName('#__extensions'))
+                    ->set($db->quoteName('enabled') . ' = 0')
+                    ->where($db->quoteName('extension_id') . ' = ' . (int) $plugin['extension_id']);
+                $db->setQuery($query);
+                $db->execute();
+            });
+        } catch (\Throwable $e) {
+            // Never fail the package install because of this check.
+            try {
+                $this->legacyPluginWarning(Factory::getApplication(), sprintf(
+                    'Gantry 5 could not finish checking for plugins left over from Gantry 5.4: %s',
+                    htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8')
+                ));
+            } catch (\Throwable $ignore) {
+            }
+
+            return;
+        }
+
+        foreach ($result['disabled'] as $plugin) {
+            $this->legacyPluginWarning($app, sprintf(
+                'Gantry 5 disabled the plugin "%s" (%s). It is left over from Gantry 5.4 or older and uses Joomla 3 classes that Joomla 6 no longer has (%s), so it would stop your site with a "Class not found" error. Nothing was deleted. To remove it, go to System > Manage > Extensions, search for "%s" and uninstall it (or delete the folder %s).',
+                htmlspecialchars(Text::_((string) $plugin['name']), ENT_QUOTES, 'UTF-8'),
+                htmlspecialchars($plugin['path'], ENT_QUOTES, 'UTF-8'),
+                htmlspecialchars(implode(', ', $plugin['classes']), ENT_QUOTES, 'UTF-8'),
+                htmlspecialchars((string) $plugin['element'], ENT_QUOTES, 'UTF-8'),
+                htmlspecialchars($plugin['path'], ENT_QUOTES, 'UTF-8')
+            ));
+        }
+
+        foreach ($result['failed'] as $failure) {
+            $plugin = $failure['plugin'];
+            $this->legacyPluginWarning($app, sprintf(
+                'Gantry 5 found the plugin "%s" (%s), left over from Gantry 5.4 or older (it uses %s), but could not disable it: %s. Please disable or uninstall it in System > Manage > Extensions before upgrading to Joomla 6.',
+                htmlspecialchars(Text::_((string) $plugin['name']), ENT_QUOTES, 'UTF-8'),
+                htmlspecialchars($plugin['path'], ENT_QUOTES, 'UTF-8'),
+                htmlspecialchars(implode(', ', $plugin['classes']), ENT_QUOTES, 'UTF-8'),
+                htmlspecialchars($failure['error'], ENT_QUOTES, 'UTF-8')
+            ));
+        }
+    }
+
+    /**
+     * Show a warning to the administrator and write it to the Joomla log.
+     *
+     * @param CMSApplication $app
+     * @param string $message
+     * @return void
+     */
+    protected function legacyPluginWarning($app, $message)
+    {
+        $app->enqueueMessage($message, 'warning');
+
+        if (class_exists(Log::class)) {
+            try {
+                Log::add(strip_tags(html_entity_decode($message, ENT_QUOTES, 'UTF-8')), Log::WARNING, 'gantry5');
+            } catch (\Throwable $e) {
+                // Logging is best effort.
+            }
+        }
     }
 
     /**

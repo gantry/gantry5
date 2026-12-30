@@ -1,0 +1,39 @@
+{% set beta_notice = gantry.platform.betaNotice() %}
+{% if beta_notice %}
+<div class="g-grid g-beta-notice-wrap" data-g-beta-notice="{{ beta_notice.id|e('html_attr') }}">
+    <div class="g-block">
+        <div class="update-header g-beta-notice clearfix" role="region" aria-labelledby="g-beta-notice-title">
+            <div class="g-beta-notice-text">
+                <strong class="g-beta-notice-title" id="g-beta-notice-title">{{ 'GANTRY5_NOTICE_G6_BETA1_TITLE'|trans }}</strong>
+                <p>{{ 'GANTRY5_NOTICE_G6_BETA1_BODY'|trans }}</p>
+                <p class="g-beta-notice-hint">{{ beta_notice.hint|trans }}</p>
+                <div class="g-beta-notice-actions">
+                    <a href="{{ beta_notice.url_get|e }}" class="button button-update" target="_blank" rel="noopener noreferrer">{{ 'GANTRY5_NOTICE_G6_BETA1_BTN_GET'|trans }}</a>
+                    <a href="{{ beta_notice.url_announcement|e }}" class="button button-update" target="_blank" rel="noopener noreferrer">{{ 'GANTRY5_NOTICE_G6_BETA1_BTN_ANNOUNCEMENT'|trans }}</a>
+                    <a href="{{ beta_notice.url_feedback|e }}" class="button button-update" target="_blank" rel="noopener noreferrer">{{ 'GANTRY5_NOTICE_G6_BETA1_BTN_FEEDBACK'|trans }}</a>
+                </div>
+            </div>
+            <div class="update-tools g-beta-notice-tools">
+                <button type="button" class="fa fa-close g-beta-notice-dismiss" data-g-beta-notice-dismiss="{{ beta_notice.dismiss_url|e('html_attr') }}" aria-label="{{ 'GANTRY5_NOTICE_G6_BETA1_DISMISS'|trans|e('html_attr') }}" title="{{ 'GANTRY5_NOTICE_G6_BETA1_DISMISS'|trans|e('html_attr') }}"></button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var wrap = document.querySelector('[data-g-beta-notice]');
+    if (!wrap) { return; }
+    var button = wrap.querySelector('[data-g-beta-notice-dismiss]');
+    if (!button) { return; }
+    button.addEventListener('click', function () {
+        var url = button.getAttribute('data-g-beta-notice-dismiss');
+        // Hide for this page view right away; a failed request lets it show again later.
+        if (wrap.parentNode) { wrap.parentNode.removeChild(wrap); }
+        if (!url || !window.fetch) { return; }
+        try {
+            fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })['catch'](function () {});
+        } catch (e) {}
+    });
+})();
+</script>
+{% endif %}

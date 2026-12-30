@@ -21,6 +21,24 @@ body.com_gantry5 {
             margin-left: -20px;
             margin-right: -5px;
         }
+
+        // Keep the Gantry 6 beta notice inside the viewport on small screens,
+        // where the container is pulled past the Joomla content padding.
+        @media (max-width: 767px) {
+            .g-beta-notice-wrap {
+                margin-left: 20px;
+                margin-right: 5px;
+            }
+        }
+
+        // The Available Themes page nests a second #g5-container, so the
+        // negative margins apply twice there.
+        @media (max-width: 767px) {
+            #g5-container.g-container .g-beta-notice-wrap {
+                margin-left: 40px;
+                margin-right: 10px;
+            }
+        }
     }
 
     textarea, input, .input-append, .input-prepend {

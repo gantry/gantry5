@@ -1,3 +1,13 @@
+# 5.6.11
+## 12/29/2026
+1. [Joomla](#joomla)
+    1. [](#bugfix)
+        - Joomla 6: the Gantry 5 package installer now disables (never deletes) leftover enabled Gantry 5.4.x plugins that use old Joomla 3 class names such as `JPlugin`, which cause `Class "JPlugin" not found` on Joomla 6, and shows a warning naming each plugin and how to remove it. Added the upgrade note `UPGRADE-JOOMLA6.md`.
+
+2. [Common](#common)
+    1. [](#added)
+        - Added a dismissible Gantry 6 `beta.1` notice on Gantry 5 admin pages, shown to site administrators only. Dismissal is stored per user. No tracking and no external calls.
+
 # 5.6.10
 ## 12/21/2026
 1. [Grav](#grav)

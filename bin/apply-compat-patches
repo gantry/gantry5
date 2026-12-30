@@ -23,6 +23,16 @@ function patch_twig_parser($file)
         throw new RuntimeException("Unable to read {$file}");
     }
 
+    // Both replacements keep their search text, so only patch a file that is still unpatched.
+    $patchedSetup = strpos($contents, 'foreach ($this->handlers as $handler)') !== false;
+    $patchedLookup = strpos($contents, 'isset($this->handlers[$token->getValue()])') !== false;
+    if ($patchedSetup && $patchedLookup) {
+        return;
+    }
+    if ($patchedSetup || $patchedLookup) {
+        throw new RuntimeException("Compat patch only partly applied in {$file}");
+    }
+
     $contents = str_replace(
         <<<'PHP'
         if (null === $this->handlers) {

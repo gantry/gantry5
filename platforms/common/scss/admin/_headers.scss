@@ -151,4 +151,56 @@
         @include button-color(darken($update-header-bg, 15%), $white);
     }
 
+    // Gantry 6 beta notice: reuses the update header bar and its buttons.
+    .g-beta-notice {
+        display: flex;
+        align-items: flex-start;
+
+        .g-beta-notice-text {
+            flex: 1 1 auto;
+            min-width: 0;
+
+            p {
+                margin: 0.4rem 0 0;
+            }
+        }
+
+        .g-beta-notice-title {
+            font-size: 1.1em;
+        }
+
+        .g-beta-notice-actions {
+            margin-top: 0.6rem;
+
+            .button.button-update {
+                margin: 0.2rem 0.4rem 0.2rem 0;
+            }
+        }
+
+        .g-beta-notice-tools {
+            float: none;
+            flex: 0 0 auto;
+        }
+
+        button.g-beta-notice-dismiss {
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+            color: $main-header-text;
+            display: inline-block;
+            border-radius: 100%;
+            background-color: darken($update-header-bg, 15%);
+            margin: 0 0 0 $content-padding;
+            width: 26px;
+            height: 26px;
+            text-align: center;
+            line-height: 26px;
+
+            &:focus {
+                outline: 2px solid $white;
+                outline-offset: 2px;
+            }
+        }
+    }
+
 }// endwrapper

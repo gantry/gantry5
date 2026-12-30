@@ -203,3 +203,41 @@ function gantry5_plugin_settings()
     </div>
 <?php
 }
+
+// Gantry 6 beta notice on the Gantry 5 Settings screen (the Gantry admin screens render it from their own template).
+add_action('admin_notices', 'gantry5_beta_notice_settings_screen');
+
+function gantry5_beta_notice_settings_screen()
+{
+    $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+    if ($page !== 'g5-settings' || !current_user_can('manage_options') || !class_exists('Gantry5\\Loader')) {
+        return;
+    }
+
+    try {
+        \Gantry5\Loader::setup();
+        $gantry = \Gantry\Framework\Gantry::instance();
+        if (!isset($gantry['router'])) {
+            $gantry['router'] = new \Gantry\Admin\Router($gantry);
+            $gantry['router']->boot();
+            $gantry['router']->load();
+        }
+
+        $notice = \Gantry\Admin\BetaNotice::templateData();
+        if (!$notice) {
+            return;
+        }
+
+        $styles = '';
+        foreach (['css-compiled/g-admin.css', 'css-compiled/wordpress-g-admin.css', 'css/font-awesome6-all.min.css'] as $style) {
+            $styles .= '<link rel="stylesheet" href="' . esc_url(\Gantry\Framework\Document::url('gantry-admin://assets/' . $style)) . '" type="text/css" />';
+        }
+
+        $theme = $gantry['admin.theme'];
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Template escapes its own output.
+        echo $styles . '<div id="g5-container" class="g-beta-notice-settings">' . $theme->render('@gantry-admin/partials/beta-notice.html.twig') . '</div>';
+    } catch (\Throwable $e) {
+        // Never break the settings screen because of the notice.
+        return;
+    }
+}

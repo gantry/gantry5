@@ -290,6 +290,16 @@ abstract class Platform
     }
 
     /**
+     * Data for the dismissible Gantry 6 beta admin notice, or null when hidden.
+     *
+     * @return array|null
+     */
+    public function betaNotice()
+    {
+        return \Gantry\Admin\BetaNotice::templateData();
+    }
+
+    /**
      * @param string $action
      * @param int|string|null $id
      * @return bool
