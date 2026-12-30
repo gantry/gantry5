@@ -99,7 +99,74 @@ class Pkg_Gantry5InstallerScript
             Folder::delete(JPATH_SITE . '/cache/gantry5');
         }
 
+        // Joomla runs this script before it removes the package files and child extensions,
+        // so the empty-folder cleanup runs at the end of the request, after they are gone.
+        // A folder that still holds anything, such as another plugin in the gantry5 group, is kept.
+        register_shutdown_function(static function () {
+            self::removeIfEmpty(JPATH_ROOT . '/media/gantry5/engines');
+            self::removeIfEmpty(JPATH_ROOT . '/media/gantry5');
+            self::removeIfEmpty(JPATH_ROOT . '/plugins/gantry5');
+
+            // The nucleus file extension can leave its install script folder and language files behind.
+            // Remove them only when the nucleus extension itself is gone.
+            if (!self::nucleusInstalled()) {
+                self::removeFile(JPATH_MANIFESTS . '/files/gantry5_nucleus/install.php');
+                self::removeIfEmpty(JPATH_MANIFESTS . '/files/gantry5_nucleus');
+                self::removeFile(JPATH_SITE . '/language/en-GB/en-GB.files_gantry5_nucleus.ini');
+                self::removeFile(JPATH_SITE . '/language/en-GB/en-GB.files_gantry5_nucleus.sys.ini');
+            }
+        });
+
         return true;
+    }
+
+    /**
+     * Whether the nucleus file extension is still installed.
+     *
+     * @return bool
+     */
+    protected static function nucleusInstalled()
+    {
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__extensions'))
+            ->where($db->quoteName('type') . ' = ' . $db->quote('file'))
+            ->where($db->quoteName('element') . ' = ' . $db->quote('gantry5_nucleus'));
+
+        return (int) $db->setQuery($query)->loadResult() > 0;
+    }
+
+    /**
+     * Delete a file if it exists. Symbolic links are removed, never followed.
+     *
+     * @param string $file
+     * @return void
+     */
+    protected static function removeFile($file)
+    {
+        if (is_link($file) || is_file($file)) {
+            @unlink($file);
+        }
+    }
+
+    /**
+     * Delete a folder only when it exists and is empty. Symbolic links are left alone.
+     *
+     * @param string $folder
+     * @return void
+     */
+    protected static function removeIfEmpty($folder)
+    {
+        $folder = rtrim($folder, '/');
+        if ($folder === '' || $folder === rtrim(JPATH_ROOT, '/') || is_link($folder) || !is_dir($folder)) {
+            return;
+        }
+
+        $entries = array_diff(scandir($folder) ?: array(), array('.', '..'));
+        if (empty($entries)) {
+            @rmdir($folder);
+        }
     }
 
     /**
@@ -213,6 +280,12 @@ class Pkg_Gantry5InstallerScript
      */
     protected function disableLegacyPlugins()
     {
+        // Only Joomla 6 removed the Joomla 3 class names. On Joomla 5 these plugins still work,
+        // so they are left enabled there.
+        if (!defined('JVERSION') || version_compare(JVERSION, '6.0', '<')) {
+            return;
+        }
+
         $file = JPATH_LIBRARIES . '/gantry5/src/classes/Gantry/Joomla/LegacyPluginGuard.php';
         if (!is_file($file)) {
             return;

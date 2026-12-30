@@ -117,6 +117,10 @@ Please report security issues privately to security@gantry.org. Do not open a pu
 
 == Changelog ==
 
+= 5.6.12 (2026-12-30) =
+* Uninstalling the plugin from the command line no longer stops with a fatal error.
+* Deleting the Helium or Hydrogen theme, or uninstalling the plugin after those themes are deleted, now removes the saved theme settings option.
+
 = 5.6.11 (2026-12-29) =
 * Added a dismissible notice on Gantry 5 admin pages announcing the Gantry 6 beta.1, shown to administrators only. Dismissal is stored per user.
 

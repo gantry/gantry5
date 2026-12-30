@@ -1,3 +1,23 @@
+# 5.6.12
+## 12/30/2026
+1. [WordPress](#wordpress)
+    1. [](#bugfix)
+        - `wp plugin uninstall gantry5` no longer stops with a fatal error, and the plugin is removed.
+        - Deleting the Helium or Hydrogen theme now removes its saved `theme_mods_g5_helium` or `theme_mods_g5_hydrogen` option. Uninstalling the plugin also removes those options for Gantry themes that are already deleted, and removes the `gantry5_theme_updates_refresh_signature` option.
+
+2. [Joomla](#joomla)
+    1. [](#bugfix)
+        - Uninstalling the Gantry 5 package now removes the empty `media/gantry5`, `media/gantry5/engines` and `plugins/gantry5` folders. A folder that still contains files is kept. It also removes the nucleus install script and the two nucleus language files when they are left behind.
+        - The check that disables leftover Gantry 5.4.x plugins using Joomla 3 class names now runs only on Joomla 6. On Joomla 5 those plugins still work and are left enabled.
+    2. [](#note)
+        - Helium: changes made directly in Helium's own files, such as `html/modules.php` and the system message layout `html/layouts/joomla/system/message.php`, are replaced when Helium is updated. Put such changes in the template's `custom/` folder instead, for example `custom/html/modules.php` and `custom/html/layouts/joomla/system/message.php`, which updates keep.
+
+3. [Grav](#grav)
+    1. [](#bugfix)
+        - Uninstalling the Gantry 5 plugin or the Helium or Hydrogen theme now removes Gantry 5's compiled CSS under `user/data/gantry5`. Saved outline configuration and other settings under `user/data/gantry5` are kept on purpose, so reinstalling Gantry 5 restores them.
+        - Grav 2 Admin2: the Extras link in the Gantry 5 admin header now sits on the same line as Outlines, Positions, Menu and About.
+        - Grav 2: the Assignments tab now opens on sites that use only Admin2, without the classic admin plugin.
+
 # 5.6.11
 ## 12/29/2026
 1. [Joomla](#joomla)

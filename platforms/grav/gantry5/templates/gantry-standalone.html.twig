@@ -47,20 +47,30 @@
             line-height: 3.5rem;
             color: #3d424e;
         }
-        body.gantry-standalone #g5-container #main-header ul {
+        /* Target only the top-level nav list. A plain "ul" selector also matched the Extras
+           popover list (ul[data-popover-content].hidden) and made it display:flex, so the hidden
+           popover took up height inside the Extras item and lifted Extras above the other links. */
+        body.gantry-standalone #g5-container #main-header .g-content > ul {
             float: none;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             margin: 0;
         }
-        body.gantry-standalone #g5-container #main-header ul li a {
+        body.gantry-standalone #g5-container #main-header .g-content > ul > li {
+            display: flex;
+            align-items: center;
+        }
+        body.gantry-standalone #g5-container #main-header .g-content > ul > li > ul[data-popover-content].hidden {
+            display: none;
+        }
+        body.gantry-standalone #g5-container #main-header .g-content > ul > li > a {
             padding: 0.85rem 0.75rem;
             color: #3d424e;
         }
-        body.gantry-standalone #g5-container #main-header ul li:hover a,
-        body.gantry-standalone #g5-container #main-header ul li:focus-within a,
-        body.gantry-standalone #g5-container #main-header ul li.active a {
+        body.gantry-standalone #g5-container #main-header .g-content > ul > li:hover > a,
+        body.gantry-standalone #g5-container #main-header .g-content > ul > li:focus-within > a,
+        body.gantry-standalone #g5-container #main-header .g-content > ul > li.active > a {
             background: #eef1f5;
             color: #111827;
         }

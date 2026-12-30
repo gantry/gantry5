@@ -15,7 +15,7 @@ use Gantry\Joomla\LegacyPluginGuard;
 use PHPUnit\Framework\TestCase;
 
 /**
- * find Gantry 5.4.x plugins left behind on Joomla 6.
+ * Find Gantry 5.4.x plugins left behind on Joomla 6.
  */
 class LegacyPluginGuardTest extends TestCase
 {

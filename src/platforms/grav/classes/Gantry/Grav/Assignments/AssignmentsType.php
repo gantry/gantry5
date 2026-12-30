@@ -16,6 +16,7 @@ namespace Gantry\Grav\Assignments;
 use Gantry\Component\Assignments\AssignmentsInterface;
 use Grav\Common\Grav;
 use Grav\Common\Page\Interfaces\PageInterface;
+use Grav\Common\Page\Pages;
 use Grav\Plugin\AdminPlugin;
 
 /**
@@ -66,7 +67,7 @@ class AssignmentsType implements AssignmentsInterface
      */
     protected function getItems()
     {
-        $pageTypes = AdminPlugin::pagesTypes();
+        $pageTypes = $this->getPageTypes();
 
         $items = [];
         foreach ($pageTypes as $name => $title) {
@@ -77,5 +78,42 @@ class AssignmentsType implements AssignmentsInterface
         }
 
         return $items;
+    }
+
+    /**
+     * Returns the page types shown in the Assignments tab.
+     *
+     * Uses the classic admin plugin when it is available, so its
+     * plugins.admin.hide_page_types setting and onAdminPageTypes event still apply.
+     * Grav 2 sites that only use Admin2 may not have the classic admin plugin
+     * (Grav\Plugin\AdminPlugin), so fall back to Grav core page types and apply
+     * the same plugins.admin.hide_page_types filter, so both lists match.
+     *
+     * @return array
+     */
+    protected function getPageTypes()
+    {
+        if (class_exists(AdminPlugin::class)) {
+            return AdminPlugin::pagesTypes();
+        }
+
+        $types = Pages::types();
+
+        // Same filter as AdminPlugin::pagesTypes().
+        $hideTypes = (array)Grav::instance()['config']->get('plugins.admin.hide_page_types');
+        foreach ($hideTypes as $hide) {
+            if (isset($types[$hide])) {
+                unset($types[$hide]);
+            } else {
+                foreach ($types as $key => $type) {
+                    $match = preg_match('#' . $hide . '#i', $key);
+                    if ($match) {
+                        unset($types[$key]);
+                    }
+                }
+            }
+        }
+
+        return $types;
     }
 }
