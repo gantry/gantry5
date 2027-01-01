@@ -58,7 +58,7 @@ abstract class RealLoader
             throw new \LogicException(self::$errorMessageGantryLoaded);
         }
 
-        define('GANTRY5_VERSION', '5.6.11');
+        define('GANTRY5_VERSION', '5.6.12');
         define('GANTRY5_VERSION_DATE', '2026-10-15');
 
         if (!defined('DS')) {

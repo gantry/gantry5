@@ -33,6 +33,16 @@ if (!defined('GANTRY5_PATH')) {
     define('GANTRY5_PATH', rtrim(WP_PLUGIN_DIR, '/\\') . '/gantry5');
 }
 
+// When a Gantry theme is deleted, remove its saved theme settings.
+add_action('deleted_theme', 'gantry5_delete_theme_mods', 10, 1);
+
+function gantry5_delete_theme_mods($stylesheet)
+{
+    if (in_array($stylesheet, array('g5_helium', 'g5_hydrogen'), true)) {
+        delete_option('theme_mods_' . $stylesheet);
+    }
+}
+
 if (!is_admin()) {
     return;
 }

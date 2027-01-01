@@ -51,11 +51,35 @@ class Gantry5_NucleusInstallerScript
                         foreach ($subFolders as $name) {
                             Folder::delete($name);
                         }
+
+                        // Remove the emptied target folder (media/gantry5/engines) and media/gantry5
+                        // when nothing else is left in them. Folders that still hold files are kept.
+                        self::removeIfEmpty($folder);
+                        self::removeIfEmpty($targetFolder);
                     }
                 }
             }
         }
 
         return true;
+    }
+
+    /**
+     * Delete a folder only when it exists and is empty. Symbolic links are left alone.
+     *
+     * @param string $folder
+     * @return void
+     */
+    protected static function removeIfEmpty($folder)
+    {
+        $folder = rtrim($folder, '/');
+        if ($folder === '' || $folder === rtrim(JPATH_ROOT, '/') || is_link($folder) || !is_dir($folder)) {
+            return;
+        }
+
+        $entries = array_diff(scandir($folder) ?: array(), array('.', '..'));
+        if (empty($entries)) {
+            @rmdir($folder);
+        }
     }
 }
