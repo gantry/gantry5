@@ -2,6 +2,7 @@
 ## 12/30/2026
 1. [WordPress](#wordpress)
     1. [](#bugfix)
+        - Fixed a PHP 8.2+ deprecation when saving Outline Content: `admin.content.save` now dispatches `ContentEvent` with declared properties instead of assigning them on the generic Toolbox event.
         - `wp plugin uninstall gantry5` no longer stops with a fatal error, and the plugin is removed.
         - Deleting the Helium or Hydrogen theme now removes its saved `theme_mods_g5_helium` or `theme_mods_g5_hydrogen` option. Uninstalling the plugin also removes those options for Gantry themes that are already deleted, and removes the `gantry5_theme_updates_refresh_signature` option.
 

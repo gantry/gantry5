@@ -17,8 +17,8 @@ use Gantry\Admin\Content as ContentConfig;
 use Gantry\Component\Admin\HtmlController;
 use Gantry\Component\Config\Config;
 use Gantry\Component\Response\JsonResponse;
+use Gantry\Admin\Events\ContentEvent;
 use Gantry\Framework\Services\ConfigServiceProvider;
-use RocketTheme\Toolbox\Event\Event;
 use RocketTheme\Toolbox\File\YamlFile;
 use RocketTheme\Toolbox\ResourceLocator\UniformResourceLocator;
 
@@ -246,7 +246,7 @@ class Content extends HtmlController
         }
 
         // Fire save event.
-        $event = new Event;
+        $event = new ContentEvent();
         $event->gantry = $this->container;
         $event->theme = $this->container['theme'];
         $event->controller = $this;
